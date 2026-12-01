@@ -87,6 +87,7 @@ const toolComponents: Record<string, LazyExoticComponent<ComponentType>> = {
   'multiple-image-resizer': lazy(() => import('./multiple-image-resizer')),
   'image-background-utilities': lazy(() => import('./image-background-utilities')),
   'image-watermark': lazy(() => import('./image-watermark')),
+  'image-text-editor': lazy(() => import('./image-text-editor')),
   'base64-to-image': lazy(() => import('./base64-to-image')),
   'favicon-generator': lazy(() => import('./favicon-generator')),
 

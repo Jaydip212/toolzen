@@ -2296,6 +2296,59 @@ const seeds: ToolSeed[] = [
     ],
   },
   {
+    id: 'image-text-editor',
+    name: 'Image Text Editor',
+    description: 'Add, style, replace, and manually cover text in images using a free in-browser editor.',
+    categories: ['image', 'text'],
+    keywords: [
+      'add text to image',
+      'edit text in image',
+      'cover text',
+      'replace text',
+      'text on photo',
+      'devanagari',
+      'marathi',
+      'hindi',
+      'font',
+    ],
+    icon: 'type',
+    status: 'live',
+    inputFormat: 'PNG, JPG/JPEG or WebP image',
+    outputFormat: 'PNG, JPG/JPEG or WebP image with text and cover edits',
+    processingMode: 'client',
+    maxFileSize: '20 MB per image',
+    addedAt: '2026-11-21',
+    instructions: [
+      'Choose a PNG, JPG or WebP image. It is decoded in this tab and its original dimensions are kept.',
+      'Add text layers, choose a font, then drag, resize or rotate them directly on the canvas. Devanagari text such as Marathi and Hindi is supported.',
+      'To cover existing text, use the Cover or Eraser tool on the area, or sample a colour from the image with the eyedropper.',
+      'Download the result as PNG, JPG or WebP at the original resolution.',
+    ],
+    faqs: [
+      {
+        question: 'Can it remove text that is already written into a photo?',
+        answer:
+          'Only manually. Text baked into an image is part of its pixels, and restoring what was behind it cannot be guaranteed without guessing. This tool gives you a cover tool, an eraser and an eyedropper so you can cover the area with a matching colour yourself. It does not use OCR, AI or automatic background reconstruction.',
+      },
+      {
+        question: 'Does it support Marathi and Hindi?',
+        answer:
+          'Yes. A bundled Noto Sans Devanagari font covers Devanagari glyphs and combined characters, and you can type “जयविक टेक्नॉलॉजी” directly. Text is shaped by the browser and drawn to the canvas, then exported at the original image size.',
+      },
+      {
+        question: 'Can I use my own fonts?',
+        answer:
+          'Yes. Upload a TTF, OTF, WOFF or WOFF2 file and it becomes selectable in the font picker. Custom fonts are loaded with the browser FontFace API, previewed before use, and released when the editor session ends.',
+      },
+      {
+        question: 'Is my image uploaded anywhere?',
+        answer:
+          'No. Decoding, editing and exporting all happen in this browser tab. Images and the text you type are never sent to a server, never written to localStorage, and are discarded when you leave the page.',
+      },
+    ],
+    privacyNote: 'Editing happens entirely in your browser. No image or text content is uploaded or stored.',
+  },
+  {
     id: 'base64-to-image',
     name: 'Base64 to Image',
     description: 'Turn a pasted Base64 string back into an image file you can preview and download.',
