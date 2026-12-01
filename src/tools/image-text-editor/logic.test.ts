@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import {
+  brushStamps,
   canvasToBlob,
   commit,
   createBrushStroke,
@@ -19,6 +20,7 @@ import {
   pointInLayer,
   redo,
   resizeLayer,
+  rgbTriplet,
   rotatePoint,
   sampleColor,
   snapTo,
@@ -53,7 +55,8 @@ function fakeContext(charWidth = 10): CanvasRenderingContext2D {
     lineTo: vi.fn(),
     stroke: vi.fn(),
     drawImage: vi.fn(),
-    createLinearGradient: () => ({ addColorStop: vi.fn() }),
+    createLinearGradient: vi.fn(() => ({ addColorStop: vi.fn() })),
+    createRadialGradient: vi.fn(() => ({ addColorStop: vi.fn() })),
     getImageData: () => ({ data: [12, 34, 56, 255] }),
   } as unknown as CanvasRenderingContext2D
 }
@@ -245,6 +248,41 @@ describe('cover and erase', () => {
 
   it('samples a pixel as a hex colour', () => {
     expect(sampleColor(fakeContext(), 3, 4)).toBe('#0c2238')
+  })
+
+  it('converts hex colours for gradient stops', () => {
+    expect(rgbTriplet('#ff0000')).toBe('255,0,0')
+    expect(rgbTriplet('#0f8')).toBe('0,255,136')
+    expect(rgbTriplet('rgb(1, 2, 3)')).toBe('1,2,3')
+  })
+
+  it('interpolates stamps along a brush path without gaps', () => {
+    expect(brushStamps([], 4)).toEqual([])
+    expect(brushStamps([{ x: 1, y: 2 }], 4)).toEqual([{ x: 1, y: 2 }])
+    const stamps = brushStamps([{ x: 0, y: 0 }, { x: 20, y: 0 }], 5)
+    expect(stamps.length).toBe(5)
+    expect(stamps[stamps.length - 1]).toEqual({ x: 20, y: 0 })
+  })
+
+  it('uses soft radial stamps when hardness is below 1', () => {
+    const ctx = fakeContext()
+    const gradient = { addColorStop: vi.fn() }
+    vi.spyOn(ctx, 'createRadialGradient').mockReturnValue(gradient as never)
+    drawStrokes(ctx, [
+      createBrushStroke({ x: 5, y: 5 }, { hardness: 0.3, size: 20, color: '#ff0000' }),
+    ])
+    expect(ctx.createRadialGradient).toHaveBeenCalled()
+    expect(ctx.fillRect).toHaveBeenCalled()
+    expect(ctx.stroke).not.toHaveBeenCalled()
+    expect(gradient.addColorStop).toHaveBeenCalledWith(1, 'rgba(255,0,0,0)')
+    vi.restoreAllMocks()
+  })
+
+  it('keeps a hard brush as one continuous line', () => {
+    const ctx = fakeContext()
+    drawStrokes(ctx, [createBrushStroke({ x: 5, y: 5 }, { hardness: 1 })])
+    expect(ctx.stroke).toHaveBeenCalled()
+    expect(ctx.createRadialGradient).not.toHaveBeenCalled()
   })
 })
 

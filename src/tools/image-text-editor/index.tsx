@@ -159,6 +159,7 @@ export default function ImageTextEditor() {
   const [coverGradient, setCoverGradient] = useState('')
   const [coverOpacity, setCoverOpacity] = useState(1)
   const [brushSize, setBrushSize] = useState(24)
+  const [brushHardness, setBrushHardness] = useState(1)
 
   const [fontPickerOpen, setFontPickerOpen] = useState(false)
   const [fontQuery, setFontQuery] = useState('')
@@ -486,6 +487,7 @@ export default function ImageTextEditor() {
         color: coverColor,
         opacity: coverOpacity,
         size: brushSize,
+        hardness: brushHardness,
       })
       draftRef.current = stroke
       setDraft(stroke)
@@ -908,18 +910,32 @@ export default function ImageTextEditor() {
                   />
                 </Property>
                 {tool === 'brush' && (
-                  <Property label={`Brush size — ${brushSize} px`}>
-                    <input
-                      type="range"
-                      min={4}
-                      max={160}
-                      step={2}
-                      value={brushSize}
-                      onChange={(event) => setBrushSize(Number(event.target.value))}
-                      className="w-full accent-brand"
-                      aria-label="Brush size"
-                    />
-                  </Property>
+                  <>
+                    <Property label={`Brush size — ${brushSize} px`}>
+                      <input
+                        type="range"
+                        min={4}
+                        max={160}
+                        step={2}
+                        value={brushSize}
+                        onChange={(event) => setBrushSize(Number(event.target.value))}
+                        className="w-full accent-brand"
+                        aria-label="Brush size"
+                      />
+                    </Property>
+                    <Property label={`Brush hardness — ${Math.round(brushHardness * 100)}%`}>
+                      <input
+                        type="range"
+                        min={0}
+                        max={1}
+                        step={0.05}
+                        value={brushHardness}
+                        onChange={(event) => setBrushHardness(Number(event.target.value))}
+                        className="w-full accent-brand"
+                        aria-label="Brush hardness"
+                      />
+                    </Property>
+                  </>
                 )}
                 <p className="text-xs leading-relaxed text-muted">
                   Complex backgrounds need careful manual work. No automatic reconstruction is performed.

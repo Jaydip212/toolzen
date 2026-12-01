@@ -363,6 +363,54 @@ export interface CoverStroke {
   /** Brush geometry. */
   points: BrushPoint[]
   size: number
+  /** 0 = very soft edge, 1 = hard edge. Only used by brush strokes. */
+  hardness: number
+}
+
+/**
+ * Convert a CSS hex colour to the rgb triplet used by gradient stops.
+ * Named colours and rgba() strings fall back to white rather than throwing —
+ * the picker only produces hex values, so this is a safety net.
+ */
+export function rgbTriplet(color: string): string {
+  const hex = color.trim()
+  if (/^#[\da-f]{3}$/i.test(hex)) {
+    return hex
+      .slice(1)
+      .split('')
+      .map((digit) => digit + digit)
+      .map((pair) => parseInt(pair, 16))
+      .join(',')
+  }
+  if (/^#[\da-f]{6}$/i.test(hex)) {
+    return [0, 2, 4]
+      .map((offset) => parseInt(hex.slice(offset + 1, offset + 3), 16))
+      .join(',')
+  }
+  const rgba = hex.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i)
+  return rgba ? `${rgba[1]},${rgba[2]},${rgba[3]}` : '255,255,255'
+}
+
+/** Points spaced along a brush path so soft stamps join without gaps. */
+export function brushStamps(points: BrushPoint[], spacing: number): BrushPoint[] {
+  if (points.length === 0) return []
+  if (points.length === 1) return [points[0]!]
+  const gap = Math.max(1, spacing)
+  const result: BrushPoint[] = [points[0]!]
+  for (let index = 1; index < points.length; index += 1) {
+    const from = points[index - 1]!
+    const to = points[index]!
+    const distance = Math.hypot(to.x - from.x, to.y - from.y)
+    const steps = Math.max(1, Math.ceil(distance / gap))
+    for (let step = 1; step <= steps; step += 1) {
+      const ratio = step / steps
+      result.push({
+        x: from.x + (to.x - from.x) * ratio,
+        y: from.y + (to.y - from.y) * ratio,
+      })
+    }
+  }
+  return result
 }
 
 export function createRectStroke(
@@ -385,6 +433,7 @@ export function createRectStroke(
     height,
     points: [],
     size: 0,
+    hardness: 1,
     ...options,
   }
 }
@@ -403,6 +452,7 @@ export function createBrushStroke(point: BrushPoint, options: Partial<CoverStrok
     height: 0,
     points: [point],
     size: 24,
+    hardness: 1,
     ...options,
   }
 }
@@ -431,18 +481,36 @@ export function drawStrokes(ctx: CanvasRenderingContext2D, strokes: CoverStroke[
       }
       ctx.fillRect(stroke.x, stroke.y, stroke.width, stroke.height)
     } else if (stroke.points.length > 0) {
-      ctx.strokeStyle = stroke.color
-      ctx.lineWidth = Math.max(1, stroke.size)
-      ctx.lineCap = 'round'
-      ctx.lineJoin = 'round'
-      ctx.beginPath()
-      ctx.moveTo(stroke.points[0]!.x, stroke.points[0]!.y)
-      for (let i = 1; i < stroke.points.length; i += 1) {
-        ctx.lineTo(stroke.points[i]!.x, stroke.points[i]!.y)
+      const hardness = Math.min(1, Math.max(0, stroke.hardness ?? 1))
+      if (hardness >= 0.99) {
+        // A hard brush is one continuous round-capped line.
+        ctx.strokeStyle = stroke.color
+        ctx.lineWidth = Math.max(1, stroke.size)
+        ctx.lineCap = 'round'
+        ctx.lineJoin = 'round'
+        ctx.beginPath()
+        ctx.moveTo(stroke.points[0]!.x, stroke.points[0]!.y)
+        for (let i = 1; i < stroke.points.length; i += 1) {
+          ctx.lineTo(stroke.points[i]!.x, stroke.points[i]!.y)
+        }
+        // A single tap still paints a dot.
+        if (stroke.points.length === 1) ctx.lineTo(stroke.points[0]!.x + 0.01, stroke.points[0]!.y)
+        ctx.stroke()
+      } else {
+        // A soft brush is a chain of radial-gradient stamps. Only the alpha
+        // channel matters for erase, so a black gradient works for both modes.
+        const triplet = stroke.mode === 'erase' ? '0,0,0' : rgbTriplet(stroke.color)
+        const radius = Math.max(1, stroke.size / 2)
+        const core = Math.max(0.01, Math.min(0.99, hardness))
+        for (const point of brushStamps(stroke.points, radius * 0.5)) {
+          const gradient = ctx.createRadialGradient(point.x, point.y, 0, point.x, point.y, radius)
+          gradient.addColorStop(0, `rgba(${triplet},1)`)
+          gradient.addColorStop(core, `rgba(${triplet},1)`)
+          gradient.addColorStop(1, `rgba(${triplet},0)`)
+          ctx.fillStyle = gradient
+          ctx.fillRect(point.x - radius, point.y - radius, radius * 2, radius * 2)
+        }
       }
-      // A single tap still paints a dot.
-      if (stroke.points.length === 1) ctx.lineTo(stroke.points[0]!.x + 0.01, stroke.points[0]!.y)
-      ctx.stroke()
     }
     ctx.restore()
   }
