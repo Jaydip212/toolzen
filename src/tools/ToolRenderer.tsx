@@ -121,6 +121,24 @@ const toolComponents: Record<string, LazyExoticComponent<ComponentType>> = {
   'edit-pdf': lazy(() => import('./edit-pdf')),
   'word-editor': lazy(() => import('./word-editor')),
 
+  /* Phase 8 continuation — web, design, productivity, image and PDF utilities */
+  'css-transform-generator': lazy(() => import('./css-transform-generator')),
+  'css-animation-generator': lazy(() => import('./css-animation-generator')),
+  'flexbox-playground': lazy(() => import('./flexbox-playground')),
+  'css-grid-playground': lazy(() => import('./css-grid-playground')),
+  'svg-data-uri': lazy(() => import('./svg-data-uri')),
+  'html-table-generator': lazy(() => import('./html-table-generator')),
+  'robots-txt-tester': lazy(() => import('./robots-txt-tester')),
+  'text-case-style-previewer': lazy(() => import('./text-case-style-previewer')),
+  'meeting-notes-formatter': lazy(() => import('./meeting-notes-formatter')),
+  'checklist-maker': lazy(() => import('./checklist-maker')),
+  'habit-tracker': lazy(() => import('./habit-tracker')),
+  'task-planner': lazy(() => import('./task-planner')),
+  'image-contact-sheet': lazy(() => import('./image-contact-sheet')),
+  'image-comparison': lazy(() => import('./image-comparison')),
+  'pdf-page-size-converter': lazy(() => import('./pdf-page-size-converter')),
+  'pdf-page-cropper': lazy(() => import('./pdf-page-cropper')),
+
   /* QR & barcode */
   'qr-code-generator': lazy(() => import('./qr-code-generator')),
   'barcode-generator': lazy(() => import('./barcode-generator')),

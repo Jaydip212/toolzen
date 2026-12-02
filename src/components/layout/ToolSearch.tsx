@@ -5,12 +5,30 @@ import { useNavigate } from 'react-router-dom'
 import { liveTools, searchTools } from '@/data/registry'
 import { categoryName } from '@/data/categories'
 import { cn } from '@/lib/utils'
+import { emptyStateSuggestions, highlightParts, intentQueries } from '@/lib/search-intent'
 import { Badge } from '@/components/ui/Badge'
 import { Icon } from '@/components/ui/Icon'
 
 export interface ToolSearchProps {
   open: boolean
   onClose: () => void
+}
+
+/** Highlight the query terms inside a result without using HTML injection. */
+function Highlight({ text, query }: { text: string; query: string }) {
+  return (
+    <>
+      {highlightParts(text, query).map((part, index) =>
+        part.match ? (
+          <mark key={index} className="rounded bg-brand-soft px-0.5 text-brand">
+            {part.text}
+          </mark>
+        ) : (
+          <span key={index}>{part.text}</span>
+        ),
+      )}
+    </>
+  )
 }
 
 /** Command-palette style tool search. Fully keyboard operable. */
@@ -24,7 +42,21 @@ export function ToolSearch({ open, onClose }: ToolSearchProps) {
 
   const results = useMemo(() => {
     if (!trimmed) return liveTools().slice(0, 8)
-    return searchTools({ query: trimmed }).slice(0, 8)
+    const primary = searchTools({ query: trimmed })
+    if (primary.length >= 5) return primary.slice(0, 8)
+    // Intent expansion is additive and never reorders the primary ranking.
+    const seen = new Set(primary.map((tool) => tool.id))
+    const combined = [...primary]
+    for (const query of intentQueries(trimmed)) {
+      for (const tool of searchTools({ query })) {
+        if (seen.has(tool.id)) continue
+        seen.add(tool.id)
+        combined.push(tool)
+        if (combined.length >= 8) break
+      }
+      if (combined.length >= 8) break
+    }
+    return combined.slice(0, 8)
   }, [trimmed])
 
   // Reset the highlighted row whenever the result set changes.
@@ -106,6 +138,20 @@ export function ToolSearch({ open, onClose }: ToolSearchProps) {
             autoComplete="off"
             className="h-14 flex-1 bg-transparent text-sm text-fg outline-none placeholder:text-muted"
           />
+          {query !== '' && (
+            <button
+              type="button"
+              aria-label="Clear search"
+              title="Clear search"
+              onClick={() => {
+                setQuery('')
+                inputRef.current?.focus()
+              }}
+              className="rounded-lg p-1 text-muted transition-colors hover:bg-surface-2 hover:text-fg"
+            >
+              <Icon name="x" size={14} />
+            </button>
+          )}
           <kbd className="hidden rounded border border-line px-1.5 py-0.5 text-[10px] font-medium text-muted sm:block">
             ESC
           </kbd>
@@ -122,9 +168,22 @@ export function ToolSearch({ open, onClose }: ToolSearchProps) {
           aria-labelledby="tool-search-heading"
         >
           {results.length === 0 ? (
-            <p className="px-3 py-6 text-center text-sm text-muted">
-              No tools match “{trimmed}”.
-            </p>
+            <div className="px-3 py-6 text-center">
+              <p className="text-sm text-fg">No tools match “{trimmed}”.</p>
+              <p className="mt-1 text-xs text-muted">Try one of these instead:</p>
+              <div className="mt-3 flex flex-wrap justify-center gap-2">
+                {emptyStateSuggestions().map((suggestion) => (
+                  <button
+                    key={suggestion.query}
+                    type="button"
+                    onClick={() => setQuery(suggestion.query)}
+                    className="rounded-full border border-line bg-surface px-2.5 py-1 text-xs text-muted transition-colors hover:border-brand/50 hover:text-brand"
+                  >
+                    {suggestion.label}
+                  </button>
+                ))}
+              </div>
+            </div>
           ) : (
             <ul role="presentation" className="flex flex-col gap-0.5">
               {results.map((tool, index) => (
@@ -146,11 +205,13 @@ export function ToolSearch({ open, onClose }: ToolSearchProps) {
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center gap-2">
-                        <span className="truncate text-sm font-medium text-fg">{tool.name}</span>
+                        <span className="truncate text-sm font-medium text-fg">
+                          <Highlight text={tool.name} query={trimmed} />
+                        </span>
                         {tool.status === 'planned' && <Badge variant="outline">Coming soon</Badge>}
                       </span>
                       <span className="mt-0.5 block truncate text-xs text-muted">
-                        {categoryName(tool.categories[0])} · {tool.description}
+                        {categoryName(tool.categories[0])} · <Highlight text={tool.description} query={trimmed} />
                       </span>
                     </span>
                     <Icon name="arrow-right" size={16} className="shrink-0 text-muted" />
