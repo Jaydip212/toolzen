@@ -112,6 +112,14 @@ const toolComponents: Record<string, LazyExoticComponent<ComponentType>> = {
   'pdf-metadata-viewer': lazy(() => import('./pdf-metadata-viewer')),
   'pdf-size-analyzer': lazy(() => import('./pdf-size-analyzer')),
   'compress-pdf': lazy(() => import('./compress-pdf')),
+  'pdf-to-excel': lazy(() => import('./pdf-to-excel')),
+  'pdf-to-scanned': lazy(() => import('./pdf-to-scanned')),
+  'pdf-to-ppt': lazy(() => import('./pdf-to-ppt')),
+  'sign-pdf': lazy(() => import('./sign-pdf')),
+  'repair-pdf': lazy(() => import('./repair-pdf')),
+  'html-to-pdf': lazy(() => import('./html-to-pdf')),
+  'edit-pdf': lazy(() => import('./edit-pdf')),
+  'word-editor': lazy(() => import('./word-editor')),
 
   /* QR & barcode */
   'qr-code-generator': lazy(() => import('./qr-code-generator')),
