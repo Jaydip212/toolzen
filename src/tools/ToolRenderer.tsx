@@ -121,6 +121,21 @@ const toolComponents: Record<string, LazyExoticComponent<ComponentType>> = {
   'edit-pdf': lazy(() => import('./edit-pdf')),
   'word-editor': lazy(() => import('./word-editor')),
 
+  /* Local audio, video and image utilities */
+  'audio-trimmer': lazy(() => import('./audio-trimmer')),
+  'audio-merger': lazy(() => import('./audio-merger')),
+  'audio-volume-changer': lazy(() => import('./audio-volume-changer')),
+  'audio-speed-changer': lazy(() => import('./audio-speed-changer')),
+  'audio-fade-tool': lazy(() => import('./audio-fade-tool')),
+  'audio-metadata-viewer': lazy(() => import('./audio-metadata-viewer')),
+  'audio-silence-detector': lazy(() => import('./audio-silence-detector')),
+  'audio-channel-converter': lazy(() => import('./audio-channel-converter')),
+  'video-metadata-viewer': lazy(() => import('./video-metadata-viewer')),
+  'video-resolution-checker': lazy(() => import('./video-resolution-checker')),
+  'video-thumbnail-extractor': lazy(() => import('./video-thumbnail-extractor')),
+  'image-transparency-viewer': lazy(() => import('./image-transparency-viewer')),
+  'image-dpi-converter': lazy(() => import('./image-dpi-converter')),
+
   /* Phase 8 continuation — web, design, productivity, image and PDF utilities */
   'css-transform-generator': lazy(() => import('./css-transform-generator')),
   'css-animation-generator': lazy(() => import('./css-animation-generator')),

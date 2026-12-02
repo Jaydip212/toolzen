@@ -20,3 +20,7 @@ export { SegmentedControl } from './SegmentedControl'
 export type { SegmentedControlProps, SegmentedOption } from './SegmentedControl'
 
 export { useObjectUrl } from './useObjectUrl'
+
+export { AudioUpload, Waveform, AudioResult } from './AudioParts'
+export { VideoUpload, aspectRatio } from './VideoParts'
+export type { LoadedVideo } from './VideoParts'

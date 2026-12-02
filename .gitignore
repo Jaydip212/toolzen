@@ -37,3 +37,6 @@ __smoke/
 __routes.txt
 __*.html
 __*.log
+
+# Vite build artifacts
+vite.config.ts.timestamp-*.mjs
