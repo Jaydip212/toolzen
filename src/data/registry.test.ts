@@ -191,3 +191,15 @@ describe('relatedTools', () => {
     expect(relatedTools(tool, 2).length).toBeLessThanOrEqual(2)
   })
 })
+
+describe('processing claims', () => {
+  it('never claims server processing for a live tool', () => {
+    // There is no TOOLZEN backend. Every live tool runs in the browser, and the
+    // prerendered copy and llms.txt repeat this field verbatim, so a wrong value
+    // would publish a false privacy statement.
+    const serverTools = tools.filter(
+      (tool) => tool.status === 'live' && tool.processingMode === 'server',
+    )
+    expect(serverTools.map((tool) => tool.id)).toEqual([])
+  })
+})

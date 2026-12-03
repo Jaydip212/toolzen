@@ -921,7 +921,7 @@ const seeds: ToolSeed[] = [
     status: 'live',
     inputFormat: 'PDF file',
     outputFormat: 'Smaller PDF',
-    processingMode: 'server',
+    processingMode: 'client',
     maxFileSize: '50 MB per file',
     addedAt: '2026-10-17',
     instructions: [
