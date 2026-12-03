@@ -2,10 +2,13 @@ import { defineConfig, type Plugin } from 'vitest/config'
 import { loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import { fileURLToPath, URL } from 'node:url'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
 
 import { tools } from './src/data/tools'
 import { categories, categoryName, categoryRoute } from './src/data/categories'
 import { GUIDES } from './src/data/guides'
+import { buildPageSpecs, outputPathFor, renderDocument } from './src/lib/prerender'
 
 // Inlined rather than imported from src/lib/site.ts, because that module reads
 // `import.meta.env`, which is not available while Vite bundles its own config.
@@ -220,12 +223,30 @@ function buildLlmsTxt(siteUrl: string): string {
 }
 
 /** Injects the production origin and emits generated SEO assets. */
-function seoAssetsPlugin(siteUrl: string): Plugin {
+function seoAssetsPlugin(
+  siteUrl: string,
+  verification: { google?: string; bing?: string; yandex?: string },
+): Plugin {
+  const verificationTags = [
+    verification.google
+      ? `<meta name="google-site-verification" content="${verification.google}" />`
+      : '',
+    verification.bing ? `<meta name="msvalidate.01" content="${verification.bing}" />` : '',
+    verification.yandex ? `<meta name="yandex-verification" content="${verification.yandex}" />` : '',
+  ]
+    .filter(Boolean)
+    .join('\n    ')
+
   return {
     name: 'toolzen-seo-assets',
 
     transformIndexHtml(html) {
-      return html.replaceAll('__SITE_URL__', siteUrl)
+      const withOrigin = html.replaceAll('__SITE_URL__', siteUrl)
+      // Search-console ownership tags are opt-in through env vars so no
+      // placeholder token ever ships to production.
+      return verificationTags
+        ? withOrigin.replace('</head>', `    ${verificationTags}\n  </head>`)
+        : withOrigin
     },
 
     configureServer(server) {
@@ -258,13 +279,75 @@ function seoAssetsPlugin(siteUrl: string): Plugin {
   }
 }
 
+/**
+ * Emits one real HTML document per route.
+ *
+ * Crawlers that never execute JavaScript — including most AI answer engines —
+ * otherwise see the same homepage metadata on every URL. Each generated file
+ * carries its own title, description, canonical URL and structured data, plus
+ * readable body copy inside `#root` (which React clears on mount).
+ */
+function prerenderPlugin(siteUrl: string, outDir: string): Plugin {
+  return {
+    name: 'toolzen-prerender',
+    apply: 'build',
+
+    closeBundle() {
+      const templatePath = resolve(outDir, 'index.html')
+      let template: string
+      try {
+        template = readFileSync(templatePath, 'utf8')
+      } catch {
+        this.warn('prerender skipped: dist/index.html not found')
+        return
+      }
+
+      const specs = buildPageSpecs(siteUrl, {
+        tools,
+        categories: categories.map((category) => ({
+          id: category.id,
+          name: category.name,
+          shortName: category.shortName,
+          description: category.description,
+        })),
+        guides: GUIDES,
+        categoryRoute: (id) => categoryRoute(id as never),
+        categoryName: (id) => categoryName(id as never),
+      })
+
+      let written = 0
+      for (const spec of specs) {
+        const html = renderDocument(template, spec, siteUrl)
+        const file = resolve(outDir, outputPathFor(spec.path))
+        mkdirSync(dirname(file), { recursive: true })
+        writeFileSync(file, html, 'utf8')
+        written += 1
+      }
+
+      // The home route writes dist/index.html; keep the original shell around
+      // as the SPA fallback for unknown URLs handled by the Vercel rewrite.
+      writeFileSync(resolve(outDir, '200.html'), template, 'utf8')
+
+      this.warn(`prerendered ${written} routes`)
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_')
   const siteUrl = (env.VITE_SITE_URL || DEFAULT_SITE_URL).replace(/\/$/, '')
 
   return {
-    plugins: [react(), seoAssetsPlugin(siteUrl)],
+    plugins: [
+      react(),
+      seoAssetsPlugin(siteUrl, {
+        google: env.VITE_GOOGLE_SITE_VERIFICATION,
+        bing: env.VITE_BING_SITE_VERIFICATION,
+        yandex: env.VITE_YANDEX_VERIFICATION,
+      }),
+      prerenderPlugin(siteUrl, 'dist'),
+    ],
     resolve: {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url)),
