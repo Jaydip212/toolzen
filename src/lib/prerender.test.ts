@@ -162,3 +162,19 @@ describe('renderDocument', () => {
     expect(html).toContain('Every Tool. One Place.')
   })
 })
+
+describe('creator attribution', () => {
+  it('puts the credit and creator link in every crawlable page body', () => {
+    for (const spec of specs) {
+      expect(spec.body, spec.path).toContain('Built by')
+      expect(spec.body, spec.path).toContain('https://jayviklabs.online')
+      expect(spec.body, spec.path).toContain('Jayvik Labs')
+    }
+  })
+
+  it('keeps the credit inside the crawlable root, not the SPA shell', () => {
+    const html = renderDocument(TEMPLATE, byPath.get('/tools/merge-pdf')!, SITE)
+    const root = html.split('<div id="root">')[1] ?? ''
+    expect(root).toContain('Built by')
+  })
+})

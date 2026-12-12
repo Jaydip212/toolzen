@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import type { ReactNode } from 'react'
 import { Seo } from '@/components/seo/Seo'
 import { PageShell } from '@/components/layout/PageShell'
+import { CreatorCredit } from '@/components/layout/CreatorCredit'
 
 const LAST_UPDATED = '17 October 2026'
 
@@ -32,6 +33,9 @@ export function Terms() {
           <p className="mt-4 text-base leading-relaxed text-muted">
             These terms govern your use of TOOLZEN. By using the platform you agree to them. They
             are written in plain language on purpose.
+          </p>
+          <p className="mt-3 text-sm leading-relaxed text-muted">
+            TOOLZEN is operated by <CreatorCredit />.
           </p>
         </header>
 

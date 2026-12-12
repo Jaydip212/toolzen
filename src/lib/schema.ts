@@ -16,6 +16,7 @@ import {
   SITE_TAGLINE,
   absoluteUrl,
 } from './site'
+import { CREATOR_NAME, CREATOR_URL, isSafeCreatorUrl } from '../data/creator'
 
 export type { FaqEntry }
 
@@ -66,6 +67,16 @@ export function webSiteSchema() {
     description: SITE_DEFINITION,
     inLanguage: 'en',
     publisher: { '@id': `${absoluteUrl('/')}#organization` },
+    // Attribution for the studio that builds and operates the platform.
+    ...(isSafeCreatorUrl()
+      ? {
+          creator: {
+            '@type': 'Organization',
+            name: CREATOR_NAME,
+            url: CREATOR_URL,
+          },
+        }
+      : {}),
     potentialAction: {
       '@type': 'SearchAction',
       target: {

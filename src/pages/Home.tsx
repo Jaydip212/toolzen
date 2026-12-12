@@ -18,6 +18,7 @@ import { collectionSummary, heroBadgeLabel, personalToolIds } from '@/lib/phase8
 import { getFavorites, getRecent } from '@/lib/usage'
 import { Seo } from '@/components/seo/Seo'
 import { CategoryCard } from '@/components/tools/CategoryCard'
+import { CreatorCredit } from '@/components/layout/CreatorCredit'
 import { ToolCard } from '@/components/tools/ToolCard'
 
 /**
@@ -478,6 +479,9 @@ export function Home() {
           <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-muted sm:text-base">
             Jump straight into a tool, or browse the full directory to see everything TOOLZEN
             offers.
+          </p>
+          <p className="mt-4 text-xs text-muted">
+            <CreatorCredit /> — every tool is free.
           </p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
             <Link to="/tools" className={buttonClasses({ variant: 'primary', size: 'lg' })}>

@@ -9,6 +9,7 @@ import { tools } from './src/data/tools'
 import { categories, categoryName, categoryRoute } from './src/data/categories'
 import { GUIDES } from './src/data/guides'
 import { buildPageSpecs, outputPathFor, renderDocument } from './src/lib/prerender'
+import { CREATOR_NAME, CREATOR_URL, isSafeCreatorUrl } from './src/data/creator'
 
 // Inlined rather than imported from src/lib/site.ts, because that module reads
 // `import.meta.env`, which is not available while Vite bundles its own config.
@@ -159,6 +160,9 @@ function buildLlmsTxt(siteUrl: string): string {
     `- Tools available today: ${live.length}`,
     `- Tools on the roadmap (not yet usable): ${planned.length}`,
     `- Categories: ${categories.length}`,
+    ...(isSafeCreatorUrl()
+      ? [`- Built and operated by: ${CREATOR_NAME} (${CREATOR_URL})`]
+      : []),
     "- Default processing mode: in the user's browser",
     '- Data selling: never',
     '',
@@ -216,6 +220,9 @@ function buildLlmsTxt(siteUrl: string): string {
     `- [Contact](${siteUrl}/contact): reaching the operator`,
     `- [Suggest a tool](${siteUrl}/suggest): request a new utility`,
     `- [All tools](${siteUrl}/tools): the complete directory`,
+    ...(isSafeCreatorUrl()
+      ? [`- [${CREATOR_NAME}](${CREATOR_URL}): the studio that builds and operates ${SITE_NAME}`]
+      : []),
     '',
   )
 

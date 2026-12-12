@@ -2,6 +2,7 @@ import { Seo } from '@/components/seo/Seo'
 import { PageShell } from '@/components/layout/PageShell'
 import { Icon, type IconName } from '@/components/ui/Icon'
 import { CONTACT_EMAIL, CONTACT_NOTE, CONTACT_URL } from '@/data/site-contact'
+import { CreatorCredit } from '@/components/layout/CreatorCredit'
 
 const SAFE_URL = /^https:\/\/[^\s"'<]+$/i
 
@@ -40,8 +41,9 @@ export function Contact() {
         <header>
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Contact</h1>
           <p className="mt-4 text-base leading-relaxed text-muted">
-            TOOLZEN is a small, independent project. There is no support desk and no ticket system —
-            but broken tools, privacy questions and partnership enquiries all reach a human.
+            TOOLZEN is built and operated by <CreatorCredit />. There is no support desk and no
+            ticket system — but broken tools, privacy questions and partnership enquiries all reach a
+            human.
           </p>
         </header>
 

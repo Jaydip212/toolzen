@@ -6,6 +6,8 @@ import { buttonClasses } from '@/components/ui/Button'
 import { Icon, type IconName } from '@/components/ui/Icon'
 import { Seo } from '@/components/seo/Seo'
 import { PageShell } from '@/components/layout/PageShell'
+import { CreatorCredit } from '@/components/layout/CreatorCredit'
+import { CREATOR_NAME, CREATOR_URL, isSafeCreatorUrl } from '@/data/creator'
 
 /** Date the factual content on this page was last checked. */
 const LAST_REVIEWED = '17 October 2026'
@@ -78,6 +80,7 @@ export function About() {
               { label: 'Account required', value: 'No' },
               { label: 'Default processing', value: "In the user's browser" },
               { label: 'Business model', value: 'Advertising, with possible direct sponsorship' },
+              { label: 'Built and operated by', value: 'Jayvik Labs' },
               { label: 'Data selling', value: 'Never' },
               { label: 'Platforms', value: 'Any modern web browser on desktop, tablet or phone' },
             ].map((fact) => (
@@ -92,6 +95,28 @@ export function About() {
               </div>
             ))}
           </dl>
+        </section>
+
+        <section className="mt-12" aria-labelledby="creator">
+          <h2 id="creator" className="text-xl font-semibold tracking-tight">
+            Who builds TOOLZEN
+          </h2>
+          <p className="mt-3 text-sm leading-relaxed text-muted">
+            TOOLZEN is designed, built and maintained by <CreatorCredit />, an independent software
+            studio. The tools stay free, the brand stays TOOLZEN, and the team behind it is happy to
+            be credited.
+          </p>
+          {isSafeCreatorUrl() && (
+            <a
+              href={CREATOR_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-brand hover:underline"
+            >
+              Visit {CREATOR_NAME}
+              <Icon name="external-link" size={15} />
+            </a>
+          )}
         </section>
 
         <section className="mt-12" aria-labelledby="mission">

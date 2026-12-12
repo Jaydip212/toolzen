@@ -19,6 +19,7 @@
  * Everything here is pure so it can be unit-tested without a build.
  */
 import type { Tool, ToolCategoryId } from '../types/tool'
+import { CREATOR_NAME, CREATOR_URL, isSafeCreatorUrl } from '../data/creator'
 
 export interface PrerenderCategory {
   id: ToolCategoryId
@@ -534,7 +535,16 @@ export function buildPageSpecs(siteUrl: string, data: PrerenderData): PageSpec[]
     })
   }
 
-  return specs
+  // Operator attribution belongs on every crawlable page, including the ones
+  // that never execute JavaScript. The visible React footer provides the same
+  // credit for human visitors after hydration.
+  const credit = isSafeCreatorUrl()
+    ? `<p class="pz-note">Built by <a href="${escapeHtml(CREATOR_URL)}" rel="noopener noreferrer">${escapeHtml(
+        CREATOR_NAME,
+      )}</a> — ${SITE_NAME} is a separate, free tools platform.</p>`
+    : ''
+
+  return specs.map((spec) => ({ ...spec, body: `${spec.body}${credit}` }))
 }
 
 /* ------------------------------------------------------------------ *

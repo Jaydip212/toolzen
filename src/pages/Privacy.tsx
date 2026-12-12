@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { Icon } from '@/components/ui/Icon'
 import { Seo } from '@/components/seo/Seo'
 import { PageShell } from '@/components/layout/PageShell'
+import { CreatorCredit } from '@/components/layout/CreatorCredit'
 
 const LAST_UPDATED = '17 October 2026'
 
@@ -33,6 +34,9 @@ export function Privacy() {
           <p className="mt-4 text-base leading-relaxed text-muted">
             This policy explains what TOOLZEN does with your data. It is written to be read, not to
             hide behind. If something here is unclear, that is a problem we want to fix.
+          </p>
+          <p className="mt-3 text-sm leading-relaxed text-muted">
+            TOOLZEN is operated by <CreatorCredit />.
           </p>
         </header>
 

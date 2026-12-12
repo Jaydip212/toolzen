@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { categories, categoryRoute } from '@/data/categories'
 import { Logo } from '@/components/ui/Logo'
+import { CreatorCredit } from './CreatorCredit'
 
 const platformLinks = [
   { label: 'All Tools', to: '/tools' },
@@ -27,6 +28,9 @@ export function Footer() {
             </p>
             <p className="mt-4 text-sm font-medium text-fg">
               All TOOLZEN tools are free. Supported by advertising.
+            </p>
+            <p className="mt-2 text-sm text-muted">
+              <CreatorCredit /> — a free tools platform for everyone.
             </p>
           </div>
 
@@ -64,7 +68,9 @@ export function Footer() {
         </div>
 
         <div className="mt-10 flex flex-col gap-3 border-t border-line pt-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
-          <p>© {year} TOOLZEN. All rights reserved.</p>
+          <p>
+            © {year} TOOLZEN. All rights reserved. <CreatorCredit short />.
+          </p>
           <p>
             Files are processed in your browser wherever possible. See our{' '}
             <Link to="/privacy" className="font-medium text-brand hover:underline">
